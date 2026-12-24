@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="page-container">
+
+<!-- ================= NAVBAR ================= -->
+<div class="navbar">
+
+   <div class="nav-left">
+    <h2 class="logo" style="color: white;">📊 Internship Tracker</h2>
+</div>
+
+    <div class="nav-right">
+        <a href="/add" class="highlight">➕ Add Application</a>
+        <a href="/profile">👤 Profile</a>
+        <a href="/logout" class="logout">🚪 Logout</a>
+    </div>
+
+</div>
+
+    <!-- FILTER -->
+    <div class="filter-bar">
+        <form method="GET" class="filter-form">
+
+            <input type="text" name="search"
+                   placeholder="Search by company"
+                   value="{{ search }}">
+
+            <select name="status">
+                <option value="">All Status</option>
+                {% for s in ["Applied", "OA", "Interview", "Offer", "Rejected"] %}
+                    <option value="{{ s }}" {% if status_filter == s %}selected{% endif %}>
+                        {{ s }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <select name="sort">
+                <option value="newest" {% if sort == "newest" %}selected{% endif %}>
+                    Newest First
+                </option>
+                <option value="oldest" {% if sort == "oldest" %}selected{% endif %}>
+                    Oldest First
+                </option>
+            </select>
+
+            <button type="submit">Filter</button>
+
+            {% if search or status_filter %}
+                <a href="/dashboard">Clear</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- ================= STATS ================= -->
+    <h2>Application Stats</h2>
+
+    <!-- SUCCESS RATE -->
+    <div class="success-box">
+        <h3>🎯 Success Rate: {{ success_rate }}%</h3>
+    </div>
+
+    <!-- PIE CHART -->
+    <div class="chart-box">
+        <canvas id="chart"></canvas>
+    </div>
+
+    <!-- STAT BOXES -->
+    <div class="stats">
+        {% for key, value in stats.items() %}
+            <div class="stat-box">
+                {{ key }}: {{ value }}
+            </div>
+        {% endfor %}
+    </div>
+
+    <!-- CHART SCRIPT -->
+    <script>
+        const chartData = JSON.parse('{{ stats | tojson | safe }}');
+
+        new Chart(document.getElementById('chart'), {
+            type: 'doughnut',
+            data: {
+                labels: Object.keys(chartData),
+                datasets: [{
+                    data: Object.values(chartData),
+                    backgroundColor: [
+                        '#3b82f6',
+                        '#f59e0b',
+                        '#8b5cf6',
+                        '#16a34a',
+                        '#dc2626'
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    </script>
+
+    <!-- ================= APPLICATIONS ================= -->
+    <div class="dashboard-container">
+
+        {% for app in applications %}
+        <div class="app-card">
+
+            <div class="app-header">
+                <h3>{{ app.company }}</h3>
+                <span class="status {{ app.status | lower }}">{{ app.status }}</span>
+            </div>
+
+            <p class="role">{{ app.role }}</p>
+            <p>📅 Date: {{ app.applied_date.strftime('%d %b %Y') }}</p>
+
+            {% if app.notes %}
+                <p class="notes">
+                    <strong>Notes:</strong> {{ app.notes }}
+                </p>
+            {% endif %}
+
+            {% if app.resume %}
+                <p>
+                    📎
+                    <a href="{{ url_for('static', filename='uploads/' + app.resume) }}" target="_blank">
+                        View
+                    </a> |
+                    <a href="{{ url_for('static', filename='uploads/' + app.resume) }}" download>
+                        Download
+                    </a>
+                </p>
+            {% endif %}
+
+            <div class="app-actions">
+                <a href="/edit/{{ app.id }}">Edit</a>
+                <a href="/delete/{{ app.id }}">Delete</a>
+            </div>
+
+        </div>
+        {% else %}
+            <p>No applications added yet.</p>
+        {% endfor %}
+
+    </div>
+    <br>
+    <br>
+    <!-- ================= RESUME BUILDER ================= -->
+    <div class="resume-section">
+
+        <h3>📄 Resume Builder</h3>
+
+        <p class="resume-info">
+            Create a professional resume, preview it instantly, and download it as a PDF.
+        </p>
+
+        <a href="/resume" class="resume-btn">
+            🚀 Build Resume
+        </a>
+
+    </div>
+
+    <!-- ================= ATS CHECKER ================= -->
+    <div class="ats-section">
+
+        <h3>🧠 ATS Resume Checker</h3>
+
+        <p class="ats-info">
+            Upload your resume to check ATS score and get improvement suggestions.
+        </p>
+
+        <form method="POST" action="/ats-check" enctype="multipart/form-data" class="ats-form">
+
+            <input type="file" name="resume_file" accept=".pdf" required>
+
+            <button type="submit">Check ATS Score</button>
+
+        </form>
+
+        <!-- ================= ATS SCORE ================= -->
+        {% if ats_score is defined and ats_score is not none %}
+
+            <div class="ats-result">
+
+                <h4>📊 ATS Score: {{ ats_score }} / 100</h4>
+
+                <div class="score-bar">
+                    <div class="score-fill" style="width: {{ ats_score }}%;"></div>
+                </div>
+
+            </div>
+
+        {% endif %}
+
+        <!-- ================= ATS SUGGESTIONS ================= -->
+        {% if ats_suggestions is defined and ats_suggestions %}
+
+            <div class="ats-suggestions">
+
+                <h4>💡 Suggestions:</h4>
+
+                <ul>
+                    {% for s in ats_suggestions %}
+                        <li>{{ s }}</li>
+                    {% endfor %}
+                </ul>
+
+            </div>
+
+        {% endif %}
+
+    </div>
+     <br>
+     <br>
+    <!-- ================= FOOTER ================= -->
+    <div class="footer">
+        @2026 Internship Tracker Application
+    </div>
+
+</div>
+
+</body>
+</html>

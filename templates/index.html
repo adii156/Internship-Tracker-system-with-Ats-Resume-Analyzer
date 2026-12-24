@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Internship Tracker</title>
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            padding: 15px 40px;
+            background: rgba(0,0,0,0.2);
+        }
+
+        .navbar a {
+            color: white;
+            margin-left: 15px;
+            text-decoration: none;
+        }
+
+        .hero {
+            text-align: center;
+            margin-top: 80px;
+        }
+
+        .hero h1 {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .hero p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .buttons {
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border-radius: 8px;
+            text-decoration: none;
+            margin: 5px;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: #fff;
+            color: #333;
+        }
+
+        .btn-outline {
+            border: 1px solid white;
+            color: white;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 80px;
+        }
+
+        .card {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 12px;
+            width: 250px;
+            text-align: center;
+            box-shadow: 0px 8px 20px rgba(0,0,0,0.2);
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+        }
+
+        .emoji {
+            font-size: 30px;
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+    <div><b>🚀 Internship Tracker</b></div>
+    <div>
+        <a href="/login">Login</a>
+        <a href="/register">Register</a>
+        <!-- <a href="/dashboard">Dashboard</a> -->
+    </div>
+</div>
+
+<!-- HERO -->
+<div class="hero">
+    <h1>Track Your Internship Journey 🚀</h1>
+    <p>Manage applications, track progress, and stay organized</p>
+
+    <div class="buttons">
+        <a href="/register" class="btn btn-primary">Get Started</a>
+        <a href="/login" class="btn btn-outline">Login</a>
+    </div>
+</div>
+
+<!-- FEATURES -->
+<div class="features">
+
+    <div class="card">
+        <div class="emoji">📊</div>
+        <h3>Dashboard</h3>
+        <p>Track all your applications in one place</p>
+    </div>
+
+    <div class="card">
+        <div class="emoji">🔍</div>
+        <h3>Search & Filter</h3>
+        <p>Quickly find your applications</p>
+    </div>
+
+    <div class="card">
+        <div class="emoji">📝</div>
+        <h3>Manage</h3>
+        <p>Add, edit, and delete applications easily</p>
+    </div>
+
+</div>
+
+</body>
+</html>
